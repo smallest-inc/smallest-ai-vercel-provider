@@ -14,36 +14,36 @@ For more information about Smallest AI, see the
 
 ## Setup
 
-The Smallest AI provider is available in the `smallestai-vercel-provider` module.
+The Smallest AI provider is available in the `@smallest-ai/ai-sdk-provider` module.
 You can install it with:
 
 <Tabs items={['pnpm', 'npm', 'yarn', 'bun']}>
   <Tab>
-    <Snippet text="pnpm add smallestai-vercel-provider" dark />
+    <Snippet text="pnpm add @smallest-ai/ai-sdk-provider" dark />
   </Tab>
   <Tab>
-    <Snippet text="npm install smallestai-vercel-provider" dark />
+    <Snippet text="npm install @smallest-ai/ai-sdk-provider" dark />
   </Tab>
   <Tab>
-    <Snippet text="yarn add smallestai-vercel-provider" dark />
+    <Snippet text="yarn add @smallest-ai/ai-sdk-provider" dark />
   </Tab>
   <Tab>
-    <Snippet text="bun add smallestai-vercel-provider" dark />
+    <Snippet text="bun add @smallest-ai/ai-sdk-provider" dark />
   </Tab>
 </Tabs>
 
 ## Provider Instance
 
-You can import the default provider instance `smallestai` from `smallestai-vercel-provider`:
+You can import the default provider instance `smallestai` from `@smallest-ai/ai-sdk-provider`:
 
 ```ts
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 ```
 
 If you need a custom configuration, use `createSmallestAI`:
 
 ```ts
-import { createSmallestAI } from 'smallestai-vercel-provider';
+import { createSmallestAI } from '@smallest-ai/ai-sdk-provider';
 
 const smallestai = createSmallestAI({
   apiKey: process.env.SMALLEST_API_KEY, // default
@@ -61,7 +61,7 @@ import { generateSpeech } from 'ai';
 import {
   smallestai,
   DEFAULT_LIGHTNING_MODEL,
-} from 'smallestai-vercel-provider';
+} from '@smallest-ai/ai-sdk-provider';
 
 const { audio } = await generateSpeech({
   model: smallestai.speech(DEFAULT_LIGHTNING_MODEL),
@@ -129,7 +129,7 @@ You can create Smallest AI transcription models using the `.transcription()` met
 
 ```ts
 import { transcribe } from 'ai';
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 import { readFileSync } from 'fs';
 
 const { text, segments } = await transcribe({
@@ -180,6 +180,6 @@ const result = await transcribe({
 ## Resources
 
 - [GitHub Repository](https://github.com/smallest-inc/smallest-ai-vercel-provider)
-- [npm Package](https://www.npmjs.com/package/smallestai-vercel-provider)
+- [npm Package](https://www.npmjs.com/package/@smallest-ai/ai-sdk-provider)
 - [Smallest AI Documentation](https://docs.smallest.ai)
 - [Get API Key](https://waves.smallest.ai)

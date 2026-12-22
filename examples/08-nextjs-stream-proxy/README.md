@@ -21,7 +21,7 @@ next.config.mjs
 ## One-time setup
 
 ```bash
-npm install smallestai-vercel-provider ai react react-dom next bufferutil utf-8-validate
+npm install @smallest-ai/ai-sdk-provider ai react react-dom next bufferutil utf-8-validate
 ```
 
 `bufferutil` and `utf-8-validate` are required because Next.js's webpack tries to bundle `ws` and breaks its optional native bindings. The included `next.config.mjs` also marks `ws` and the SDK as `serverExternalPackages` so Next loads them via `require()` at runtime instead of bundling them.
@@ -29,7 +29,7 @@ npm install smallestai-vercel-provider ai react react-dom next bufferutil utf-8-
 ```js
 // next.config.mjs (also in this directory)
 export default {
-  serverExternalPackages: ['smallestai-vercel-provider', 'ws'],
+  serverExternalPackages: ['@smallest-ai/ai-sdk-provider', 'ws'],
 };
 ```
 

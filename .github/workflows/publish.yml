@@ -1,84 +1,84 @@
 name: Publish to npm
 
-# Publishes the package to npm whenever package.json's `version` lands on
-# main (i.e. after a version-bumping PR is merged). Authenticates via npm
-# Trusted Publishers (OIDC) — there is NO NPM_TOKEN secret to manage or
-# rotate. If the version in package.json already exists on npm, the job
-# skips silently, so merges that don't bump the version are a safe no-op.
-#
-# One-time setup on npmjs.com — the package's Trusted Publisher config
-# (Package → Settings → "Trusted Publisher") MUST match these values
-# exactly, or the OIDC exchange is rejected:
-#
-#   Provider:          GitHub Actions
-#   Organization/user: smallest-inc
-#   Repository:        smallest-ai-vercel-provider
-#   Workflow filename: publish.yml       <-- the basename of THIS file
-#   Environment:       (leave blank)
-#
-# If you rename this file, update the "Workflow filename" on npmjs.com to
-# match, otherwise publishing will start failing with a 403.
+# npm's trusted publisher for @smallest-ai/ai-sdk-provider names this file (publish.yml)
+# and the npm-publish environment; renaming either needs the npmjs.com config updated too.
+# A person approves every release on npmjs.com with 2FA (npm stage publish).
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'package.json'
+  workflow_dispatch:
 
 permissions:
-  contents: write   # create & push the vX.Y.Z git tag
-  id-token: write   # mint the OIDC token npm exchanges for publish auth
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish new version
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: '20'
-          registry-url: 'https://registry.npmjs.org'
-
-      # Trusted Publishing (OIDC) requires npm >= 11.5.1; Node 20 ships 10.x.
-      - name: Upgrade npm for OIDC support
-        run: npm install -g npm@latest
-
-      - name: Read name & version from package.json
-        id: pkg
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Refuse a version npm already has
         run: |
-          echo "name=$(node -p "require('./package.json').name")"       >> "$GITHUB_OUTPUT"
-          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Skip if this version is already on npm
-        id: check
-        run: |
-          NAME="${{ steps.pkg.outputs.name }}"
-          VERSION="${{ steps.pkg.outputs.version }}"
-          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "$NAME@$VERSION already published — nothing to do."
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "$NAME@$VERSION is new — will publish."
-            echo "publish=true" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          NAME="$(node -p "require('./package.json').name")"
+          V="$(node -p "require('./package.json').version")"
+          if OUT="$(npm view "${NAME}@${V}" version 2>&1)"; then
+            echo "::error::${NAME}@${V} is already on npm; bump version in package.json first."
+            exit 1
+          elif ! grep -q E404 <<<"$OUT"; then
+            echo "$OUT"
+            echo "::error::Could not check npm for ${NAME}@${V}."
+            exit 1
           fi
-
-      - name: Install dependencies
-        if: steps.check.outputs.publish == 'true'
-        run: npm ci
-
-      # prepublishOnly runs the build; --provenance is auto-enabled under
-      # Trusted Publishing and attaches a signed build attestation.
-      - name: Publish
-        if: steps.check.outputs.publish == 'true'
-        run: npm publish --provenance --access public
-
-      - name: Tag the release
-        if: steps.check.outputs.publish == 'true'
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Pack, then import both entry points from a clean install of the tarball
         run: |
-          VERSION="${{ steps.pkg.outputs.version }}"
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "v$VERSION" -m "v$VERSION"
-          git push origin "v$VERSION"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pkg" "$RUNNER_TEMP/pkgtest"
+          npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP/pkg"
+          cd "$RUNNER_TEMP/pkgtest"
+          npm init -y >/dev/null
+          npm install --silent "$RUNNER_TEMP"/pkg/*.tgz react zod
+          node -e "const p=require('@smallest-ai/ai-sdk-provider'); if(!p.createSmallestAI) throw new Error('cjs: createSmallestAI missing')"
+          node --input-type=module -e "const p=await import('@smallest-ai/ai-sdk-provider'); if(!p.smallestai) throw new Error('esm: smallestai missing'); await import('@smallest-ai/ai-sdk-provider/react')"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: npm-tarball
+          path: ${{ runner.temp }}/pkg/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  # Only this job can mint an npm token, and it runs no repo code: it stages the tarball build tested.
+  stage-publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm-tarball
+          path: pkg
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # OIDC publishing needs npm 11.5.1+, npm stage needs 11.15.0+.
+      - run: npm install -g npm@11.21.3
+      - name: Stage the tarball for 2FA approval on npmjs.com
+        run: npm stage publish ./pkg/*.tgz

@@ -4,7 +4,7 @@ import {
   useSpeech,
   useTranscriptionStream,
   useVoiceClone,
-} from 'smallestai-vercel-provider/react';
+} from '@smallest-ai/ai-sdk-provider/react';
 import { useState } from 'react';
 
 /**

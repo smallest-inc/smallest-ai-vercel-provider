@@ -20,7 +20,7 @@ import type {
  * import {
  *   smallestai,
  *   createTranscriptionStreamSSEResponse,
- * } from 'smallestai-vercel-provider';
+ * } from '@smallest-ai/ai-sdk-provider';
  *
  * export const runtime = 'nodejs';
  *

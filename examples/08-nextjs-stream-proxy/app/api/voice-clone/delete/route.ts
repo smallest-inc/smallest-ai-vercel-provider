@@ -1,4 +1,4 @@
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 import type { NextRequest } from 'next/server';
 
 export const runtime = 'nodejs';
