@@ -1,7 +1,7 @@
 import {
   smallestai,
   createTranscriptionStreamSSEResponse,
-} from 'smallestai-vercel-provider';
+} from '@smallest-ai/ai-sdk-provider';
 import type { NextRequest } from 'next/server';
 
 export const runtime = 'nodejs';

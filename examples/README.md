@@ -1,6 +1,6 @@
 # Examples
 
-Runnable scripts that exercise every public surface of `smallestai-vercel-provider`. Each one is self-contained — `node examples/<file>.mjs` from the package root.
+Runnable scripts that exercise every public surface of `@smallest-ai/ai-sdk-provider`. Each one is self-contained — `node examples/<file>.mjs` from the package root.
 
 ## Setup (once)
 

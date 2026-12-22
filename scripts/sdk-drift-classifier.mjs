@@ -51,7 +51,7 @@ const TRUNC = 60_000;
 const diffForPrompt = prDiff.length > TRUNC ? prDiff.slice(0, TRUNC) + '\n…[truncated]' : prDiff;
 
 const SYSTEM = `You audit upstream backend PRs for impact on a downstream Vercel AI SDK
-provider package (smallestai-vercel-provider). The SDK exposes:
+provider package (@smallest-ai/ai-sdk-provider). The SDK exposes:
 
   - TTS via SpeechModelV2 → POST /waves/v1/tts (model: lightning_v3.1 | lightning_v3.1_pro)
     Provider options surface: text, voice_id, model, speed, language,

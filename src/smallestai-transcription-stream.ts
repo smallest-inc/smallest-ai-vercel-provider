@@ -155,7 +155,7 @@ function warnQueryAuthOnce() {
   queryAuthWarned = true;
   // eslint-disable-next-line no-console
   console.warn(
-    "[smallestai-vercel-provider] auth: 'query' is in use. The API key " +
+    "[@smallest-ai/ai-sdk-provider] auth: 'query' is in use. The API key " +
       'will appear in the WebSocket URL — visible in browser devtools, ' +
       'history, and any HTTP intermediary that logs request lines. ' +
       'Acceptable for dev / internal apps with per-user-scoped keys; ' +

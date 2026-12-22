@@ -2,7 +2,7 @@ import { generateSpeech } from 'ai';
 import {
   smallestai,
   DEFAULT_LIGHTNING_MODEL,
-} from 'smallestai-vercel-provider';
+} from '@smallest-ai/ai-sdk-provider';
 import type { NextRequest } from 'next/server';
 
 export const runtime = 'nodejs';

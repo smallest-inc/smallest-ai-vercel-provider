@@ -1,4 +1,4 @@
-# smallestai-vercel-provider
+# @smallest-ai/ai-sdk-provider
 
 Vercel AI SDK provider for [Smallest AI](https://smallest.ai) — ultra-fast text-to-speech (Lightning) and speech-to-text (Pulse).
 
@@ -8,8 +8,10 @@ Vercel AI SDK provider for [Smallest AI](https://smallest.ai) — ultra-fast tex
 ## Installation
 
 ```bash
-npm install smallestai-vercel-provider
+npm install @smallest-ai/ai-sdk-provider
 ```
+
+> Previously published as `smallestai-vercel-provider`. The code and API are the same; change the package name in your imports and in `serverExternalPackages`.
 
 ## Setup
 
@@ -22,7 +24,7 @@ export SMALLEST_API_KEY="your_key_here"
 Or pass it directly:
 
 ```ts
-import { createSmallestAI } from 'smallestai-vercel-provider';
+import { createSmallestAI } from '@smallest-ai/ai-sdk-provider';
 
 const smallestai = createSmallestAI({ apiKey: 'your_key_here' });
 ```
@@ -31,7 +33,7 @@ const smallestai = createSmallestAI({ apiKey: 'your_key_here' });
 
 ```ts
 import { generateSpeech } from 'ai';
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 
 const { audio } = await generateSpeech({
   model: smallestai.speech('lightning_v3.1'),
@@ -54,7 +56,7 @@ const { audio } = await generateSpeech({
 You can also import the model name as a constant:
 
 ```ts
-import { DEFAULT_LIGHTNING_MODEL, smallestai } from 'smallestai-vercel-provider';
+import { DEFAULT_LIGHTNING_MODEL, smallestai } from '@smallest-ai/ai-sdk-provider';
 
 const model = smallestai.speech(DEFAULT_LIGHTNING_MODEL);
 ```
@@ -91,7 +93,7 @@ List the full catalog (200+ voices, union of both pools) via
 ### Provider Options
 
 ```ts
-import { LightningV31Language } from 'smallestai-vercel-provider';
+import { LightningV31Language } from '@smallest-ai/ai-sdk-provider';
 
 const language: LightningV31Language = 'auto'; // type-checked against the v3.1 enum
 
@@ -126,7 +128,7 @@ const { audio } = await generateSpeech({
 > **`LIGHTNING_V3_1_LANGUAGES`** is also exported as a runtime tuple if you want to render the supported list (e.g. in a language picker):
 >
 > ```ts
-> import { LIGHTNING_V3_1_LANGUAGES } from 'smallestai-vercel-provider';
+> import { LIGHTNING_V3_1_LANGUAGES } from '@smallest-ai/ai-sdk-provider';
 > // ['auto', 'en', 'hi', 'mr', 'kn', 'ta', 'bn', 'gu', 'de', 'fr', 'es', 'it',
 > //  'pl', 'nl', 'ru', 'ar', 'he', 'sv', 'ml', 'te', 'pt', 'pa', 'or']
 > ```
@@ -135,7 +137,7 @@ const { audio } = await generateSpeech({
 
 ```ts
 import { transcribe } from 'ai';
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 import { readFileSync } from 'fs';
 
 const audioBuffer = readFileSync('recording.wav');
@@ -211,7 +213,7 @@ const result = await transcribe({
 For low-latency / real-time transcription (TTFT ~64ms server-side), use the WS API. Forwards every WS-only flag — `itnNormalize`, `sentenceTimestamps`, `fullTranscript`, `finalizeOnWords`, `maxWords` — over an authenticated WebSocket per the [docs canon](https://docs.smallest.ai/v4.0.0/content/speech-to-text/realtime/quickstart).
 
 ```ts
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 import { readFileSync } from 'fs';
 
 const stream = smallestai.transcriptionStream('pulse', {
@@ -281,7 +283,7 @@ The optional 3rd argument to `transcriptionStream(modelId, options, config)` let
 import {
   smallestai,
   SmallestAITranscriptionStream,
-} from 'smallestai-vercel-provider';
+} from '@smallest-ai/ai-sdk-provider';
 
 const stream = smallestai.transcriptionStream('pulse', {
   language: 'en', encoding: 'linear16', sampleRate: 16000,
@@ -336,7 +338,7 @@ so the entire proxy is a few lines:
 import {
   smallestai,
   createTranscriptionStreamSSEResponse,
-} from 'smallestai-vercel-provider';
+} from '@smallest-ai/ai-sdk-provider';
 
 export const runtime = 'nodejs';
 
@@ -362,7 +364,7 @@ The browser opens this same-origin endpoint and parses the SSE stream
 back into messages with the matching helper:
 
 ```ts
-import { parseTranscriptionStreamSSE } from 'smallestai-vercel-provider';
+import { parseTranscriptionStreamSSE } from '@smallest-ai/ai-sdk-provider';
 
 const res = await fetch('/api/transcribe-stream', { method: 'POST', body: audioBytes });
 for await (const msg of parseTranscriptionStreamSSE(res)) {
@@ -383,7 +385,7 @@ opens the WebSocket directly with that URL. Same security profile as
 
 ```ts
 // Browser code:
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 
 const stream = smallestai.transcriptionStream('pulse', {
   language: 'en',
@@ -451,7 +453,7 @@ package and breaks its optional native bindings. Add this once to
 // next.config.mjs
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ['smallestai-vercel-provider', 'ws'],
+  serverExternalPackages: ['@smallest-ai/ai-sdk-provider', 'ws'],
 };
 export default nextConfig;
 ```
@@ -468,7 +470,7 @@ npm install bufferutil utf-8-validate
 > `Authorization` header path is needed, so browser bundles never pull
 > in the `ws` package or its Node-only deps.
 
-## React hooks (`smallestai-vercel-provider/react`)
+## React hooks (`@smallest-ai/ai-sdk-provider/react`)
 
 Three hooks for client components — none of them call the SDK
 directly, so the API key never reaches the browser. Each pairs with a
@@ -481,7 +483,7 @@ import {
   useSpeech,
   useTranscriptionStream,
   useVoiceClone,
-} from 'smallestai-vercel-provider/react';
+} from '@smallest-ai/ai-sdk-provider/react';
 ```
 
 ### `useSpeech({ apiPath })`
@@ -556,7 +558,7 @@ return (
 ## Voice Cloning
 
 ```ts
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 import { readFileSync } from 'fs';
 
 // Create a new instant clone
@@ -590,7 +592,7 @@ await smallestai.voiceClone.delete(clone.voiceId);
 ```ts
 // app/api/speak/route.ts
 import { generateSpeech } from 'ai';
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 
 export async function POST(req: Request) {
   const { text, voice } = await req.json();
@@ -636,7 +638,7 @@ export function SpeakButton({ text }: { text: string }) {
 ```ts
 // app/api/transcribe/route.ts
 import { transcribe } from 'ai';
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 
 export async function POST(req: Request) {
   const formData = await req.formData();
@@ -657,7 +659,7 @@ export async function POST(req: Request) {
 
 ```ts
 import { generateSpeech } from 'ai';
-import { smallestai } from 'smallestai-vercel-provider';
+import { smallestai } from '@smallest-ai/ai-sdk-provider';
 import { writeFileSync } from 'fs';
 
 const { audio } = await generateSpeech({
@@ -676,7 +678,7 @@ Browser apps that want continuous mic transcription (live captions, voice agents
 
 ```tsx
 'use client';
-import { useMicrophoneTranscription } from 'smallestai-vercel-provider/react';
+import { useMicrophoneTranscription } from '@smallest-ai/ai-sdk-provider/react';
 
 export function LiveCaptions() {
   const {
